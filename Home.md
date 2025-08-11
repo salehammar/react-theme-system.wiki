@@ -87,3 +87,7 @@ npx react-theme-system generate-types
 ---
 
 **Ready to get started?** Check out the [Installation Guide](Installation-Guide) or jump into the [Quick Start Tutorial](Quick-Start-Tutorial)!
+
+---
+
+*Last updated: August 11, 2025*
