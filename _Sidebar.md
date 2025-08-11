@@ -4,13 +4,13 @@
 - [Home](Home)
 - [Installation Guide](Installation-Guide)
 - [Quick Start Tutorial](Quick-Start-Tutorial)
-- Basic Configuration *(Coming Soon)*
+- [Basic Configuration](Basic-Configuration)
 
 ## 🏗️ Core Concepts
 - [Theme Architecture](Theme-Architecture)
-- Design Tokens *(Coming Soon)*
-- Type Safety *(Coming Soon)*
-- Dark Mode *(Coming Soon)*
+- [Design Tokens](Design-Tokens)
+- [Type Safety](Type-Safety)
+- [Dark Mode](Dark-Mode)
 
 ## 🧩 Components & Hooks
 - ThemeProvider *(Coming Soon)*
