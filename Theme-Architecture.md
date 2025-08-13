@@ -22,8 +22,12 @@ React Theme System is built around a **centralized theme context** that provides
 │  │  │            ThemeContext                      │   │
 │  │  │  • theme: Theme                             │   │   │
 │  │  │  • isDarkMode: boolean                      │   │   │
+│  │  │  • currentTheme: ValidTheme                 │   │   │
+│  │  │  • isHydrated: boolean                      │   │   │
+│  │  │  • setTheme: (theme) => void                │   │   │
 │  │  │  • toggleTheme: () => void                  │   │   │
 │  │  │  • updateTheme: (path, value) => void       │   │   │
+│  │  │  • resetCustomTheme: () => void             │   │   │
 │  │  └─────────────────────────────────────────────┘   │   │
 │  └─────────────────────────────────────────────────────┘   │
 ├─────────────────────────────────────────────────────────────┤
@@ -58,13 +62,17 @@ The `ThemeProvider` is the root component that:
 
 ```tsx
 interface ThemeProviderProps {
-  defaultTheme?: Theme;
+  themes: ThemeConfig;
   children: React.ReactNode;
+  defaultTheme?: ValidTheme;
+  onChange?: (theme: ValidTheme) => void;
+  enablePersistence?: boolean;
 }
 
-function ThemeProvider({ defaultTheme, children }: ThemeProviderProps) {
-  const [isDarkMode, setIsDarkMode] = useState(false);
-  const [theme, setTheme] = useState(defaultTheme || defaultTheme.light);
+function ThemeProvider({ themes, children, defaultTheme = 'light', onChange, enablePersistence = true }: ThemeProviderProps) {
+  const [currentTheme, setCurrentTheme] = useState<ValidTheme | undefined>(undefined);
+  const [customTheme, setCustomTheme] = useState<Partial<Theme> | null>(null);
+  const [isHydrated, setIsHydrated] = useState(false);
   
   // Theme switching logic
   const toggleTheme = useCallback(() => {
