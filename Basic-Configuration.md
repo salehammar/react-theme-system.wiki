@@ -11,11 +11,11 @@ React Theme System is designed to work out of the box with sensible defaults, bu
 ### Basic Setup
 
 ```tsx
-import { ThemeProvider } from 'react-theme-system';
+import { ThemeProvider, defaultTheme } from 'react-theme-system';
 
 function App() {
   return (
-    <ThemeProvider>
+    <ThemeProvider themes={defaultTheme}>
       <YourAppContent />
     </ThemeProvider>
   );
@@ -29,7 +29,10 @@ import { ThemeProvider, defaultTheme } from 'react-theme-system';
 
 function App() {
   return (
-    <ThemeProvider defaultTheme={defaultTheme.light}>
+    <ThemeProvider 
+      themes={defaultTheme}
+      defaultTheme="light"
+    >
       <YourAppContent />
     </ThemeProvider>
   );
@@ -72,12 +75,86 @@ module.exports = {
 ### Using Custom Theme Configuration
 
 ```tsx
-import { ThemeProvider } from 'react-theme-system';
+import { ThemeProvider, createThemeConfig } from 'react-theme-system';
 import themeConfig from './theme.config.js';
 
 function App() {
   return (
-    <ThemeProvider defaultTheme={themeConfig.light}>
+    <ThemeProvider 
+      themes={themeConfig}
+      defaultTheme="light"
+      enablePersistence={true}
+      onChange={(theme) => {
+        console.log('Theme changed to:', theme);
+      }}
+    >
+      <YourAppContent />
+    </ThemeProvider>
+  );
+}
+```
+
+## 🌙 Enhanced Configuration Options
+
+### System Theme Detection
+
+Enable automatic OS theme preference detection:
+
+```tsx
+import { ThemeProvider, defaultTheme } from 'react-theme-system';
+
+function App() {
+  return (
+    <ThemeProvider 
+      themes={defaultTheme}
+      enableSystemTheme={true} // Enable OS theme detection
+      defaultTheme="light"
+    >
+      <YourAppContent />
+    </ThemeProvider>
+  );
+}
+```
+
+### Theme Validation
+
+Enable theme validation to catch issues early:
+
+```tsx
+import { ThemeProvider, defaultTheme } from 'react-theme-system';
+
+function App() {
+  return (
+    <ThemeProvider 
+      themes={defaultTheme}
+      validateTheme={true} // Enable theme validation
+      enableSystemTheme={true}
+    >
+      <YourAppContent />
+    </ThemeProvider>
+  );
+}
+```
+
+### Complete Configuration
+
+```tsx
+import { ThemeProvider, defaultTheme } from 'react-theme-system';
+
+function App() {
+  return (
+    <ThemeProvider 
+      themes={defaultTheme}
+      defaultTheme="light"
+      enablePersistence={true}
+      enableSystemTheme={true}
+      validateTheme={true}
+      onChange={(theme) => {
+        console.log('Theme changed to:', theme);
+        // Analytics tracking
+        analytics.track('theme_changed', { theme });
+      }}
+    >
       <YourAppContent />
     </ThemeProvider>
   );
@@ -346,3 +423,4 @@ if (!validation.isValid) {
 - [Theme Architecture](Theme-Architecture)
 - [Design Tokens](Design-Tokens)
 - [TypeScript Integration](TypeScript-Integration)
+
