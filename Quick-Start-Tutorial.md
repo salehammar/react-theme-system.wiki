@@ -27,6 +27,9 @@ cd my-themed-app
 
 # Install React Theme System
 npm install react-theme-system
+
+# Optional: Install CLI tools for development
+npm install -g react-theme-system
 ```
 
 ## 🎨 Step 2: Set Up Theme Provider
@@ -35,33 +38,55 @@ Replace your `src/App.tsx` with:
 
 ```tsx
 import React from 'react';
-import { ThemeProvider, Box, Typography, Button } from 'react-theme-system';
+import { ThemeProvider, defaultTheme } from 'react-theme-system';
 import './App.css';
+```
 
 function App() {
   return (
-    <ThemeProvider>
+    <ThemeProvider 
+      themes={defaultTheme}
+      defaultTheme="light"
+      enablePersistence={true}
+      enableSystemTheme={true}
+      validateTheme={true}
+      onChange={(theme) => {
+        console.log('Theme changed to:', theme);
+      }}
+    >
       <Dashboard />
     </ThemeProvider>
   );
 }
 
 function Dashboard() {
+  const { theme, isDarkMode, toggleTheme } = useTheme();
+  
   return (
-    <Box p="lg" bg="background" style={{ minHeight: '100vh' }}>
-      <Typography variant="h1" style={{ marginBottom: '1rem' }}>
+    <div style={{ 
+      backgroundColor: theme.colors.background,
+      color: theme.colors.text.primary,
+      minHeight: '100vh',
+      padding: theme.spacing.lg
+    }}>
+      <h1 style={{ marginBottom: theme.spacing.md }}>
         My Themed Dashboard
-      </Typography>
+      </h1>
       
-      <Box p="md" bg="surface" borderRadius="md" shadow="md">
-        <Typography variant="h2" style={{ marginBottom: '0.5rem' }}>
+      <div style={{ 
+        backgroundColor: theme.colors.surface,
+        padding: theme.spacing.md,
+        borderRadius: theme.borderRadius.md,
+        boxShadow: theme.shadows.md
+      }}>
+        <h2 style={{ marginBottom: theme.spacing.sm }}>
           Welcome to React Theme System!
-        </Typography>
-        <Typography variant="body">
+        </h2>
+        <p>
           This is your first themed component. Try switching between light and dark modes!
-        </Typography>
-      </Box>
-    </Box>
+        </p>
+      </div>
+    </div>
   );
 }
 
@@ -70,14 +95,122 @@ export default App;
 
 ## 🌙 Step 3: Add Theme Toggle
 
-Create a new component `src/components/ThemeToggle.tsx`:
+### Option A: Using Headless Hooks (Recommended)
+
+Create a new component `src/components/ThemeToggle.tsx` using the new headless hooks:
+
+```tsx
+import React from 'react';
+import { useThemeToggle, useThemeToggleWithSystem } from 'react-theme-system';
+```
+
+// Basic theme toggle with headless hook
+export function ThemeToggle() {
+  const { isDark, toggle, icon, label, isHydrated } = useThemeToggle();
+
+  // Handle SSR safely
+  if (!isHydrated) {
+    return (
+      <button 
+        style={{
+          position: 'fixed',
+          top: '1rem',
+          right: '1rem',
+          zIndex: 1000,
+          padding: '0.5rem 1rem',
+          backgroundColor: '#ccc',
+          border: 'none',
+          borderRadius: '0.25rem',
+          cursor: 'not-allowed'
+        }}
+        disabled
+      >
+        Loading...
+      </button>
+    );
+  }
+
+  return (
+    <button 
+      style={{
+        position: 'fixed',
+        top: '1rem',
+        right: '1rem',
+        zIndex: 1000,
+        padding: '0.5rem 1rem',
+        backgroundColor: isDark ? '#007bff' : '#6c757d',
+        color: 'white',
+        border: 'none',
+        borderRadius: '0.25rem',
+        cursor: 'pointer'
+      }}
+      onClick={toggle}
+      aria-label={label}
+    >
+      {icon} {isDark ? 'Light Mode' : 'Dark Mode'}
+    </button>
+  );
+}
+
+// Advanced theme toggle with system theme detection
+export function AdvancedThemeToggle() {
+  const { 
+    isDark, 
+    toggle, 
+    systemTheme, 
+    setSystem, 
+    cycleTheme,
+    hasSystemTheme 
+  } = useThemeToggleWithSystem();
+
+  return (
+    <Box 
+      position="fixed" 
+      top="md" 
+      right="md" 
+      zIndex="modal"
+      style={{ display: 'flex', gap: '0.5rem' }}
+    >
+      <Button onClick={toggle}>
+        {isDark ? '🌙' : '☀️'}
+      </Button>
+      {hasSystemTheme && (
+        <Button onClick={setSystem} variant="outline">
+          System ({systemTheme})
+        </Button>
+      )}
+      <Button onClick={cycleTheme} variant="ghost">
+        Cycle
+      </Button>
+    </Box>
+  );
+}
+```
+
+### Option B: Using Traditional useTheme Hook
 
 ```tsx
 import React from 'react';
 import { useTheme, Button, Box } from 'react-theme-system';
 
 export function ThemeToggle() {
-  const { isDarkMode, toggleTheme } = useTheme();
+  const { isDarkMode, toggleTheme, isHydrated } = useTheme();
+
+  // Handle SSR safely
+  if (!isHydrated) {
+    return (
+      <Box 
+        position="fixed" 
+        top="md" 
+        right="md" 
+        zIndex="modal"
+      >
+        <Button variant="secondary" disabled>
+          Loading...
+        </Button>
+      </Box>
+    );
+  }
 
   return (
     <Box 
@@ -158,6 +291,24 @@ export function Card({ title, description, actionText, onAction }: CardProps) {
       )}
     </Box>
   );
+}
+```
+
+## 🔍 Step 4: Theme Validation (Optional)
+
+Add theme validation to catch issues early:
+
+```tsx
+import { themeValidator } from 'react-theme-system';
+
+// Validate your theme configuration
+const validation = themeValidator.validate(defaultTheme);
+
+if (!validation.isValid) {
+  console.error('Theme validation failed:', validation.errors);
+  console.warn('Theme warnings:', validation.warnings);
+} else {
+  console.log('✅ Theme is valid!');
 }
 ```
 
